@@ -28,9 +28,7 @@ SECRET_KEY = 'django-insecure-h%+7qy3pemzj5g_c(%yz%c$exmni)gg9*-0f1x7_b2!lp0t!#!
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
-LOGIN_URL = '/login/'
+ALLOWED_HOSTS = ['*']  # Allow all hosts for development
 
 AUTH_USER_MODEL = 'user_management.User'
 
@@ -139,7 +137,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
+    'http://localhost:8081',
+    'http://127.0.0.1:8081',
 ]
+
+CORS_ALLOW_ALL_ORIGINS = True  # Allow all origins for development
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
