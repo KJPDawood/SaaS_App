@@ -23,8 +23,54 @@ A comprehensive accounting and inventory management system with admin, vendor, a
 - POST /api/token/ - Obtain JWT token
 - POST /api/token/refresh/ - Refresh token
 
-## Database
-Currently using SQLite. To use MySQL, update settings.py DATABASES and ensure MySQL server is running.
+## Deployment & Production
+
+### Backend Deployment
+
+1. **Environment Variables**:
+   Create a `.env` file in backend/ with:
+   ```
+   DEBUG=False
+   SECRET_KEY=your-secure-secret-key
+   ALLOWED_HOSTS=yourdomain.com,www.yourdomain.com
+   DB_NAME=akounto
+   DB_USER=your_db_user
+   DB_PASSWORD=your_db_password
+   DB_HOST=localhost
+   DB_PORT=3306
+   ```
+
+2. **Using Docker**:
+   - Install Docker and Docker Compose.
+   - Run: `docker-compose up --build`
+   - This sets up MySQL and Django.
+
+3. **Manual Setup**:
+   - Install MySQL server.
+   - Create database: `akounto`
+   - Install dependencies: `pip install -r requirements.txt`
+   - Run migrations: `python manage.py migrate`
+   - Collect static: `python manage.py collectstatic`
+   - Run server: `python manage.py runserver` (use Gunicorn for production)
+
+4. **Production Server**:
+   - Use Gunicorn: `gunicorn akounto.wsgi:application --bind 0.0.0.0:8000`
+   - Use Nginx as reverse proxy.
+
+### Mobile App Deployment
+
+1. **Build for Production**:
+   - `npx expo build:android` or `npx expo build:ios`
+   - Or use EAS Build: `eas build --platform android`
+
+2. **Publish to Stores**:
+   - Submit APK/AAB to Google Play.
+   - Submit IPA to App Store.
+
+### Notes
+- Update API_BASE_URL in mobile app to production server.
+- Ensure CORS is configured for production domain.
+- Use HTTPS in production.
 
 ## PC Frontend
 - Admin: http://127.0.0.1:8000/admin/ (login: admin/admin123)

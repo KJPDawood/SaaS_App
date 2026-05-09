@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, Button, StyleSheet } from 'react-native';
+import { View, Text, FlatList, Button, StyleSheet, Alert } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getOrders } from '../services/api';
 
 const HomeScreen = ({ navigation }) => {
@@ -16,6 +17,11 @@ const HomeScreen = ({ navigation }) => {
     };
     fetchOrders();
   }, []);
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem('token');
+    navigation.navigate('Login');
+  };
 
   return (
     <View style={styles.container}>
@@ -35,6 +41,8 @@ const HomeScreen = ({ navigation }) => {
       <Button title="Stock Request" onPress={() => navigation.navigate('StockRequest')} />
       <Button title="Ledger" onPress={() => navigation.navigate('Ledger')} />
       <Button title="Notifications" onPress={() => navigation.navigate('Notifications')} />
+      <Button title="Settings" onPress={() => navigation.navigate('Settings')} />
+      <Button title="Logout" onPress={handleLogout} color="red" />
     </View>
   );
 };
