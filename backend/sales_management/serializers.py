@@ -12,4 +12,4 @@ class SaleSerializer(serializers.ModelSerializer):
     class Meta:
         model = Sale
         fields = '__all__'
-        read_only_fields = ['client']
+        read_only_fields = ['client', 'vendor', 'date']

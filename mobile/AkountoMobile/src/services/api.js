@@ -38,6 +38,12 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+const normalizeListResponse = (data) => {
+  if (Array.isArray(data)) return data;
+  if (data && Array.isArray(data.results)) return data.results;
+  return data;
+};
+
 api.interceptors.response.use(
   response => response,
   error => {
@@ -53,6 +59,10 @@ api.interceptors.response.use(
   }
 );
 
+export { normalizeListResponse };
+
+// ==================== AUTHENTICATION ====================
+
 export const login = (username, password) => {
   console.log('Login URL:', API_BASE_URL + 'token/');
   return api.post('token/', { username, password });
@@ -62,12 +72,147 @@ export const register = (data) => {
   return api.post('register/', data);
 };
 
+export const logout = async () => {
+  await AsyncStorage.removeItem('token');
+  return Promise.resolve();
+};
+
+// ==================== ITEMS / PRODUCTS ====================
+
 export const getItems = () => api.get('items/');
 
-export const placeOrder = (data) => api.post('sales/', data);
+export const getItemById = (itemId) => api.get(`items/${itemId}/`);
+
+export const searchItems = (query) => api.get('items/', { params: { search: query } });
+
+// ==================== SALES / ORDERS ====================
 
 export const getOrders = () => api.get('sales/');
 
+export const getOrderById = (orderId) => api.get(`sales/${orderId}/`);
+
+export const placeOrder = (data) => api.post('sales/', data);
+
+export const updateOrder = (orderId, data) => api.put(`sales/${orderId}/`, data);
+
+export const cancelOrder = (orderId) => api.delete(`sales/${orderId}/`);
+
+// ==================== PAYMENTS / LEDGER ====================
+
 export const getLedger = () => api.get('payments/');
+
+export const getPaymentById = (paymentId) => api.get(`payments/${paymentId}/`);
+
+export const makePayment = (data) => api.post('payments/', data);
+
+export const getItemLedger = () => api.get('item-ledger/');
+
+// ==================== STOCK REQUESTS ====================
+
+export const requestStock = (data) => {
+  // If stock requests have a dedicated endpoint
+  return api.post('stock-requests/', data);
+};
+
+export const getStockRequests = () => {
+  return api.get('stock-requests/');
+};
+
+export const getStockRequestById = (requestId) => {
+  return api.get(`stock-requests/${requestId}/`);
+};
+
+// ==================== NOTIFICATIONS ====================
+
+export const getNotifications = () => {
+  return api.get('notifications/');
+};
+
+export const markNotificationAsRead = (notificationId) => {
+  return api.put(`notifications/${notificationId}/`, { is_read: true });
+};
+
+export const deleteNotification = (notificationId) => {
+  return api.delete(`notifications/${notificationId}/`);
+};
+
+// ==================== USER PROFILE ====================
+
+export const getProfile = () => {
+  return api.get('user-management/profile/');
+};
+
+export const updateProfile = (data) => {
+  return api.put('user-management/profile/', data);
+};
+
+export const changePassword = (oldPassword, newPassword) => {
+  return api.post('user-management/change-password/', {
+    old_password: oldPassword,
+    new_password: newPassword,
+  });
+};
+
+export const requestPasswordReset = (email) => {
+  return api.post('auth/password-reset/', { email });
+};
+
+export const confirmPasswordReset = (uid, token, newPassword) => {
+  return api.post('auth/password-reset-confirm/', {
+    uid,
+    token,
+    new_password: newPassword,
+  });
+};
+
+export const verifyEmail = (uid, token) => {
+  return api.get(`auth/email-verify/${uid}/${token}/`);
+};
+
+export const resendVerificationEmail = (email) => {
+  return api.post('auth/email-resend/', { email });
+};
+
+// ==================== PURCHASE / VENDOR ENDPOINTS ====================
+
+export const getPurchases = () => {
+  return api.get('purchases/');
+};
+
+export const getPurchaseById = (purchaseId) => {
+  return api.get(`purchases/${purchaseId}/`);
+};
+
+export const createPurchase = (data) => {
+  return api.post('purchases/', data);
+};
+
+// ==================== REPORTS (Admin Only) ====================
+
+export const getSalesReport = (params = {}) => {
+  return api.get('reports/sales/', { params });
+};
+
+export const getPurchaseReport = (params = {}) => {
+  return api.get('reports/purchases/', { params });
+};
+
+export const getPaymentReport = (params = {}) => {
+  return api.get('reports/payments/', { params });
+};
+
+export const getProfitLossReport = (params = {}) => {
+  return api.get('reports/profit-loss/', { params });
+};
+
+export const getVendorPerformanceReport = (params = {}) => {
+  return api.get('reports/vendor-performance/', { params });
+};
+
+// ==================== UTILITIES ====================
+
+export const getStatus = () => {
+  return api.get('status/');
+};
 
 export default api;

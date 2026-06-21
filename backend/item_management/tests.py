@@ -30,4 +30,4 @@ class ItemAPITest(APITestCase):
         Item.objects.create(name='Item1', unit='kg', price=10.0, stock=100, vendor=self.vendor)
         response = self.client.get('/api/items/')
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(response.data), 1)
+        self.assertEqual(len(response.data['results']), 1)

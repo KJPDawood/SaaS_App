@@ -32,7 +32,7 @@ class SaleAPITest(APITestCase):
 
     def test_create_sale(self):
         data = {'bill_number': 'B001', 'vendor': self.vendor.id, 'total': 20.0, 'items': [{'item': self.item.id, 'quantity': 2, 'price': 10.0}]}
-        response = self.client.post('/api/sales/', data)
+        response = self.client.post('/api/sales/', data, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(Sale.objects.count(), 1)
         self.item.refresh_from_db()

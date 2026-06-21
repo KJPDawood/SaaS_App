@@ -33,6 +33,6 @@ urlpatterns = [
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
     path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
-    path('admin/', admin_dashboard, name='admin_dashboard'),
+    path('dashboard/admin/', admin_dashboard, name='admin_dashboard'),
     path('vendor/', vendor_dashboard, name='vendor_dashboard'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

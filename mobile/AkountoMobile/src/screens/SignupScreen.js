@@ -27,9 +27,12 @@ const SignupScreen = ({ navigation }) => {
     try {
       await register({ ...form, role: 'client' });
       setLoading(false);
-      Alert.alert('Success', 'Account created! Please login.', [
-        { text: 'OK', onPress: () => navigation.navigate('Login') }
-      ]);
+      Alert.alert(
+        'Success',
+        'Account created! Please check your email to verify your account before logging in.', [
+          { text: 'OK', onPress: () => navigation.navigate('Login') }
+        ]
+      );
     } catch (error) {
       setLoading(false);
       const errorMsg = error.response?.data?.detail || error.message || 'Signup failed';

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button, Alert, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl, setApiUrl, initializeApiUrl } from '../services/api';
 
 const SettingsScreen = ({ navigation }) => {
@@ -50,9 +51,9 @@ const SettingsScreen = ({ navigation }) => {
       { text: 'Cancel' },
       {
         text: 'Logout',
-        onPress: () => {
-          // Logout logic would go here
-          navigation.navigate('Login');
+        onPress: async () => {
+          await AsyncStorage.removeItem('token');
+          navigation.reset({ index: 0, routes: [{ name: 'Login' }] });
         },
       },
     ]);

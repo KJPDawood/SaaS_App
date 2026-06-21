@@ -89,6 +89,7 @@ const LoginScreen = ({ navigation }) => {
           <Button title="Login" onPress={handleLogin} color="#0066cc" />
           <Text style={styles.divider}>OR</Text>
           <Button title="Create Account" onPress={() => navigation.navigate('Signup')} color="#0066cc" />
+          <Button title="Forgot Password?" onPress={() => navigation.navigate('ForgotPassword')} color="#999" />
         </>
       )}
       

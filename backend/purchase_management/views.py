@@ -1,12 +1,20 @@
 from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.filters import SearchFilter, OrderingFilter
+from django_filters.rest_framework import DjangoFilterBackend
+from akounto.permissions import IsVendor, IsAdmin, IsPurchaseCreatorOrAdmin
 from .models import Purchase, PurchaseItem
 from .serializers import PurchaseSerializer, PurchaseItemSerializer
 
 class PurchaseListCreateView(generics.ListCreateAPIView):
     serializer_class = PurchaseSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsVendor]
+    filter_backends = [SearchFilter, OrderingFilter, DjangoFilterBackend]
+    search_fields = ['vendor__username', 'id']
+    ordering_fields = ['date', 'total', 'id']
+    ordering = ['-date']
+    filterset_fields = ['vendor']
 
     def get_queryset(self):
         user = self.request.user
@@ -33,7 +41,7 @@ class PurchaseListCreateView(generics.ListCreateAPIView):
 
 class PurchaseDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = PurchaseSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsPurchaseCreatorOrAdmin]
 
     def get_queryset(self):
         user = self.request.user
@@ -46,7 +54,9 @@ class PurchaseDetailView(generics.RetrieveUpdateDestroyAPIView):
 class PurchaseItemListCreateView(generics.ListCreateAPIView):
     queryset = PurchaseItem.objects.all()
     serializer_class = PurchaseItemSerializer
+    permission_classes = [IsAuthenticated]
 
 class PurchaseItemDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = PurchaseItem.objects.all()
     serializer_class = PurchaseItemSerializer
+    permission_classes = [IsAuthenticated, IsPurchaseCreatorOrAdmin]
