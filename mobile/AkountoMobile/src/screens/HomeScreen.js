@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, Button, StyleSheet, Alert, ActivityIndicator, RefreshControl } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getOrders, normalizeListResponse } from '../services/api';
 
@@ -8,7 +9,7 @@ const HomeScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     try {
       const response = await getOrders();
       setOrders(normalizeListResponse(response.data));
@@ -18,7 +19,7 @@ const HomeScreen = ({ navigation }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -26,9 +27,11 @@ const HomeScreen = ({ navigation }) => {
     setRefreshing(false);
   };
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      fetchOrders();
+    }, [fetchOrders])
+  );
 
   const handleLogout = async () => {
     Alert.alert('Logout', 'Are you sure you want to logout?', [
@@ -70,6 +73,8 @@ const HomeScreen = ({ navigation }) => {
           renderItem={({ item }) => (
             <View style={styles.item}>
               <Text style={styles.orderTitle}>Order #{item.id}</Text>
+              {item.client_name && <Text>Client: {item.client_name}</Text>}
+              {item.vendor_name && <Text>Vendor: {item.vendor_name}</Text>}
               <Text>Total: ${item.total}</Text>
               <Text>Status: {item.status || 'Pending'}</Text>
               <Button
@@ -97,7 +102,7 @@ const HomeScreen = ({ navigation }) => {
           color="#17a2b8"
         />
         <Button
-          title="Ledger"
+          title="Payments"
           onPress={() => navigation.navigate('Ledger')}
           color="#ffc107"
         />

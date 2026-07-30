@@ -22,11 +22,14 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy project
 COPY . .
 
+# Make startup helper executable
+RUN chmod +x /app/wait-for-it.sh
+
 # Collect static files
 RUN python manage.py collectstatic --noinput
 
 # Expose port
 EXPOSE 8000
 
-# Run the application
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+# Run the application with Gunicorn
+CMD ["gunicorn", "akounto.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]

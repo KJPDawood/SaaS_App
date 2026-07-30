@@ -33,7 +33,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-h%+7qy3pemzj5g_c(%yz%c$exm
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,10.0.2.2,192.168.0.106,testserver').split(',')
 
 AUTH_USER_MODEL = 'user_management.User'
 
@@ -97,6 +97,13 @@ if 'test' in sys.argv or os.getenv('DJANGO_TEST', 'False').lower() == 'true':
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / 'test_db.sqlite3',
+        }
+    }
+elif os.getenv('USE_SQLITE', 'True').lower() == 'true':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
 else:
@@ -167,7 +174,7 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # CORS Configuration - should be restricted in production
 CORS_ALLOWED_ORIGINS = os.getenv(
     'CORS_ALLOWED_ORIGINS',
-    'http://localhost:3000,http://127.0.0.1:3000,http://localhost:8081,http://127.0.0.1:8081'
+    'http://localhost:3000,http://127.0.0.1:3000,http://localhost:8081,http://127.0.0.1:8081,http://10.0.2.2:8000,http://192.168.0.106:8000'
 ).split(',')
 
 # Strip whitespace from CORS origins

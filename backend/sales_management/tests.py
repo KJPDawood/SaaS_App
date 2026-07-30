@@ -37,3 +37,10 @@ class SaleAPITest(APITestCase):
         self.assertEqual(Sale.objects.count(), 1)
         self.item.refresh_from_db()
         self.assertEqual(self.item.stock, 98)
+
+    def test_sale_response_includes_client_and_vendor_name(self):
+        data = {'bill_number': 'B002', 'vendor': self.vendor.id, 'total': 20.0, 'items': [{'item': self.item.id, 'quantity': 2, 'price': 10.0}]}
+        response = self.client.post('/api/sales/', data, format='json')
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(response.data.get('client_name'), self.client_user.username)
+        self.assertEqual(response.data.get('vendor_name'), self.vendor.username)

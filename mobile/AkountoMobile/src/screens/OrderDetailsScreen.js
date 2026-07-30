@@ -41,12 +41,20 @@ const OrderDetailsScreen = ({ route, navigation }) => {
           <Text style={styles.value}>#{order.id}</Text>
         </View>
 
-        <View style={styles.row}>
-          <Text style={styles.label}>Status:</Text>
-          <Text style={[styles.value, { color: getStatusColor(order.status) }]}>
-            {order.status ? order.status.charAt(0).toUpperCase() + order.status.slice(1) : 'Pending'}
-          </Text>
-        </View>
+        {order.client_name && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Client:</Text>
+            <Text style={styles.value}>{order.client_name}</Text>
+          </View>
+        )}
+
+        {order.vendor_name && (
+          <View style={styles.row}>
+            <Text style={styles.label}>Vendor:</Text>
+            <Text style={styles.value}>{order.vendor_name}</Text>
+          </View>
+        )}
+
 
         <View style={styles.row}>
           <Text style={styles.label}>Total Amount:</Text>
@@ -92,6 +100,16 @@ const OrderDetailsScreen = ({ route, navigation }) => {
             title="Cancel Order"
             onPress={handleCancelOrder}
             color="#dc3545"
+          />
+        </View>
+      )}
+
+      {order.status !== 'completed' && order.status !== 'cancelled' && (
+        <View style={styles.buttonContainer}>
+          <Button
+            title="Record Payment"
+            onPress={() => navigation.navigate('Payment', { order })}
+            color="#28a745"
           />
         </View>
       )}

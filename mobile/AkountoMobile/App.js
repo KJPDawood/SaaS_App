@@ -17,6 +17,7 @@ import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
 import ResetPasswordScreen from './src/screens/ResetPasswordScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
+import PaymentScreen from './src/screens/PaymentScreen';
 
 const Stack = createStackNavigator();
 
@@ -51,8 +52,9 @@ export default function App() {
         <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'Home' }} />
         <Stack.Screen name="PlaceOrder" component={PlaceOrderScreen} options={{ title: 'Place Order' }} />
         <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} options={{ title: 'Order Details' }} />
+        <Stack.Screen name="Payment" component={PaymentScreen} options={{ title: 'Record Payment' }} />
         <Stack.Screen name="StockRequest" component={StockRequestScreen} options={{ title: 'Request Stock' }} />
-        <Stack.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Ledger' }} />
+        <Stack.Screen name="Ledger" component={LedgerScreen} options={{ title: 'Payments' }} />
         <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
       </Stack.Navigator>
       <StatusBar style="auto" />

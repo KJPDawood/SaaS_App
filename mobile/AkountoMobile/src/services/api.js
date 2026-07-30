@@ -1,33 +1,94 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const API_BASE_URL_CANDIDATES = [
+  'http://10.0.2.2:8000/api/',
+  'http://10.0.3.2:8000/api/',
+  'http://192.168.0.106:8000/api/',
+  'http://127.0.0.1:8000/api/',
+];
+
 // Default API URL - will be overridden by stored value
-let API_BASE_URL = 'http://192.168.0.102:8000/api/';
+let API_BASE_URL = API_BASE_URL_CANDIDATES[0];
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 10000,
 });
 
-export const setApiUrl = async (url) => {
-  API_BASE_URL = url.endsWith('/') ? url : url + '/';
+const normalizeUrl = (url) => {
+  if (!url) return url;
+  return url.endsWith('/') ? url : url + '/';
+};
+
+const setCurrentApiUrl = async (url) => {
+  API_BASE_URL = normalizeUrl(url);
   api.defaults.baseURL = API_BASE_URL;
   await AsyncStorage.setItem('apiUrl', API_BASE_URL);
   console.log('API URL updated to:', API_BASE_URL);
 };
 
-export const getApiUrl = () => API_BASE_URL;
+const isReachableError = (error) => {
+  return !error.response && error.message === 'Network Error';
+};
 
-export const initializeApiUrl = async () => {
+const testCandidateUrl = async (candidate) => {
   try {
-    const storedUrl = await AsyncStorage.getItem('apiUrl');
-    if (storedUrl) {
-      API_BASE_URL = storedUrl;
-      api.defaults.baseURL = API_BASE_URL;
+    const tempApi = axios.create({ baseURL: candidate, timeout: 5000 });
+    await tempApi.options('token/');
+    return true;
+  } catch (error) {
+    if (error.response) {
+      return true;
     }
+    return false;
+  }
+};
+
+const resolveApiUrl = async () => {
+  const storedUrl = normalizeUrl(await AsyncStorage.getItem('apiUrl'));
+  const candidateUrls = [];
+
+  if (storedUrl && storedUrl.startsWith('http')) {
+    candidateUrls.push(storedUrl);
+  }
+
+  API_BASE_URL_CANDIDATES.forEach((candidate) => {
+    const normalized = normalizeUrl(candidate);
+    if (!candidateUrls.includes(normalized)) {
+      candidateUrls.push(normalized);
+    }
+  });
+
+  for (const candidate of candidateUrls) {
+    console.log('Testing API candidate:', candidate);
+    const reachable = await testCandidateUrl(candidate);
+    if (reachable) {
+      await setCurrentApiUrl(candidate);
+      return candidate;
+    }
+  }
+
+  await setCurrentApiUrl(candidateUrls[0]);
+  return candidateUrls[0];
+};
+
+export const setApiUrl = async (url) => {
+  await setCurrentApiUrl(url);
+};
+
+const ensureDefaultApiUrl = async () => {
+  try {
+    await resolveApiUrl();
   } catch (error) {
     console.error('Error initializing API URL:', error);
   }
+};
+
+export const getApiUrl = () => API_BASE_URL;
+
+export const initializeApiUrl = async () => {
+  await ensureDefaultApiUrl();
 };
 
 api.interceptors.request.use(async (config) => {
@@ -46,15 +107,29 @@ const normalizeListResponse = (data) => {
 
 api.interceptors.response.use(
   response => response,
-  error => {
+  async error => {
+    const config = error.config;
     console.error('API Error:', {
-      url: error.config?.url,
-      baseURL: error.config?.baseURL,
-      method: error.config?.method,
+      url: config?.url,
+      baseURL: config?.baseURL,
+      method: config?.method,
       status: error.response?.status,
       message: error.message,
       data: error.response?.data,
     });
+
+    if (isReachableError(error) && config && !config.__isRetry) {
+      try {
+        await ensureDefaultApiUrl();
+        config.__isRetry = true;
+        config.baseURL = API_BASE_URL;
+        console.log('Retrying API call with resolved URL:', API_BASE_URL + config.url);
+        return api(config);
+      } catch (retryError) {
+        console.error('Retry failed:', retryError);
+      }
+    }
+
     return Promise.reject(error);
   }
 );
@@ -63,12 +138,14 @@ export { normalizeListResponse };
 
 // ==================== AUTHENTICATION ====================
 
-export const login = (username, password) => {
+export const login = async (username, password) => {
+  await initializeApiUrl();
   console.log('Login URL:', API_BASE_URL + 'token/');
   return api.post('token/', { username, password });
 };
 
-export const register = (data) => {
+export const register = async (data) => {
+  await initializeApiUrl();
   return api.post('register/', data);
 };
 

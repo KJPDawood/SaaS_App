@@ -3,6 +3,25 @@ import { View, Text, TextInput, Button, Alert, StyleSheet, ScrollView, Touchable
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApiUrl, setApiUrl, initializeApiUrl } from '../services/api';
 
+const normalizeSettingsUrl = (url) => {
+  if (!url) return url;
+  const trimmed = url.trim();
+  return trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+};
+
+const fetchWithTimeout = async (resource, options = {}) => {
+  const { timeout = 5000, ...rest } = options;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+
+  try {
+    const response = await fetch(resource, { ...rest, signal: controller.signal });
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
 const SettingsScreen = ({ navigation }) => {
   const [apiUrl, setLocalApiUrl] = useState('');
   const [testStatus, setTestStatus] = useState('');
@@ -11,31 +30,36 @@ const SettingsScreen = ({ navigation }) => {
   useEffect(() => {
     const loadUrl = async () => {
       await initializeApiUrl();
-      setLocalApiUrl(getApiUrl());
+      const currentUrl = getApiUrl();
+      setLocalApiUrl(normalizeSettingsUrl(currentUrl || 'http://10.0.2.2:8000/api/'));
     };
     loadUrl();
   }, []);
 
   const handleSaveUrl = async () => {
-    if (!apiUrl || !apiUrl.includes('http')) {
+    const normalizedUrl = normalizeSettingsUrl(apiUrl);
+    if (!normalizedUrl || !normalizedUrl.startsWith('http')) {
       Alert.alert('Error', 'Please enter a valid URL (e.g., http://192.168.1.100:8000/api/)');
       return;
     }
-    await setApiUrl(apiUrl);
-    Alert.alert('Success', 'API URL saved: ' + apiUrl);
+    await setApiUrl(normalizedUrl);
+    setLocalApiUrl(normalizedUrl);
+    Alert.alert('Success', 'API URL saved: ' + normalizedUrl);
   };
 
   const handleTestConnection = async () => {
     setTesting(true);
     setTestStatus('Testing...');
+    const normalizedUrl = normalizeSettingsUrl(apiUrl);
+
     try {
-      const response = await fetch(apiUrl + 'items/', {
+      const response = await fetchWithTimeout(normalizedUrl + 'items/', {
         method: 'GET',
         timeout: 5000,
       });
       if (response.ok) {
         setTestStatus('✅ Connection successful!');
-        Alert.alert('Success', 'Connected to API at: ' + apiUrl);
+        Alert.alert('Success', 'Connected to API at: ' + normalizedUrl);
       } else {
         setTestStatus('❌ Server responded with error: ' + response.status);
       }

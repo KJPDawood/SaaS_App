@@ -15,19 +15,19 @@ services:
   web:
     build: .
     restart: always
+    env_file: .env
     environment:
       DEBUG: 'False'
-      SECRET_KEY: 'your-secret-key-here'
-      ALLOWED_HOSTS: 'localhost,127.0.0.1'
-      DB_NAME: akounto
+      DB_HOST: db
       DB_USER: akounto_user
       DB_PASSWORD: akounto_pass
-      DB_HOST: db
-      DB_PORT: 3306
+      DB_NAME: akounto
     ports:
       - "8000:8000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    command: ["/app/wait-for-it.sh", "db", "3306", "--", "bash", "-lc", "python manage.py migrate --noinput && gunicorn akounto.wsgi:application --bind 0.0.0.0:8000 --workers 3"]
     volumes:
       - .:/app
       - static_volume:/app/staticfiles

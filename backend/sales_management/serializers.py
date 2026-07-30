@@ -8,6 +8,8 @@ class SaleItemSerializer(serializers.ModelSerializer):
 
 class SaleSerializer(serializers.ModelSerializer):
     items = SaleItemSerializer(many=True, read_only=True)
+    client_name = serializers.CharField(source='client.username', read_only=True)
+    vendor_name = serializers.CharField(source='vendor.username', read_only=True)
 
     class Meta:
         model = Sale

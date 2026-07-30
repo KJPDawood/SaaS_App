@@ -69,9 +69,24 @@ class IsOwnerOrAdmin(BasePermission):
         # Admin can access anything
         if request.user.role == 'admin':
             return True
-        
-        # User can only access their own record
-        return obj.user == request.user or obj.id == request.user.id
+
+        # Generic ownership checks for common naming patterns
+        if hasattr(obj, 'user') and getattr(obj, 'user') == request.user:
+            return True
+        if hasattr(obj, 'created_by') and getattr(obj, 'created_by') == request.user:
+            return True
+        if hasattr(obj, 'recorded_by') and getattr(obj, 'recorded_by') == request.user:
+            return True
+        if hasattr(obj, 'who_paid') and getattr(obj, 'who_paid') == request.user:
+            return True
+        if hasattr(obj, 'client_vendor') and getattr(obj, 'client_vendor') == request.user:
+            return True
+        if hasattr(obj, 'vendor') and getattr(obj, 'vendor') == request.user:
+            return True
+        if hasattr(obj, 'client') and getattr(obj, 'client') == request.user:
+            return True
+
+        return False
 
 
 class IsPurchaseCreatorOrAdmin(BasePermission):

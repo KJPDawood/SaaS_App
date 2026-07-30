@@ -39,7 +39,7 @@ const LedgerScreen = () => {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Ledger</Text>
+      <Text style={styles.title}>Payment History</Text>
       {ledger.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyText}>No transactions yet</Text>
@@ -50,11 +50,17 @@ const LedgerScreen = () => {
           keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <View style={styles.item}>
-              <View style={styles.itemHeader}>
-                <Text style={styles.description}>{item.description}</Text>
-                <Text style={[styles.amount, item.amount > 0 ? styles.credit : styles.debit]}>
-                  {item.amount > 0 ? '+' : ''} ${item.amount}
+              <Text style={styles.description}>{item.description || `${item.method?.toUpperCase() || ''} ${item.entry || ''}`}</Text>
+              {item.who_paid_name && item.client_vendor_name ? (
+                <Text style={styles.meta}>
+                  {item.who_paid_name} → {item.client_vendor_name}
                 </Text>
+              ) : null}
+              <View style={styles.itemHeader}>
+                <Text style={[styles.amount, item.amount > 0 ? styles.credit : styles.debit]}>
+                  {item.amount > 0 ? '+' : ''}${item.amount}
+                </Text>
+                <Text style={styles.tag}>{item.method?.charAt(0).toUpperCase() + item.method?.slice(1)}</Text>
               </View>
               <Text style={styles.date}>
                 {item.date ? new Date(item.date).toLocaleDateString() : 'N/A'}
@@ -78,6 +84,8 @@ const styles = StyleSheet.create({
   itemHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 5 },
   description: { fontSize: 14, fontWeight: '500', flex: 1 },
   amount: { fontSize: 14, fontWeight: 'bold' },
+  meta: { fontSize: 12, color: '#666', marginBottom: 6 },
+  tag: { fontSize: 12, color: '#007bff', fontWeight: '600' },
   credit: { color: '#28a745' },
   debit: { color: '#dc3545' },
   date: { fontSize: 12, color: '#999' },

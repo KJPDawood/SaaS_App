@@ -73,8 +73,9 @@ class SaleListCreateView(generics.ListCreateAPIView):
             item_serializer = SaleItemSerializer(data=item_data)
             item_serializer.is_valid(raise_exception=True)
             item_serializer.save()
-        headers = self.get_success_headers(serializer.data)
-        return Response(serializer.data, status=status.HTTP_201_CREATED, headers=headers)
+        response_serializer = self.get_serializer(sale)
+        headers = self.get_success_headers(response_serializer.data)
+        return Response(response_serializer.data, status=status.HTTP_201_CREATED, headers=headers)
 
 class SaleDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = SaleSerializer
